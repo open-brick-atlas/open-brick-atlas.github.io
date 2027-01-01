@@ -206,14 +206,16 @@
     ],
     "site": "https://open-brick-atlas.github.io/neutra-houses/",
     "view": [
-      "studies/index.html?house=kemper&lang=de",
-      "studies/index.html?house=kemper&lang=en"
+      "kemper/index.html?lang=de#modell",
+      "kemper/en.html?lang=en#modell"
     ],
     "guide": [
-      "studies/index.html?house=kemper&lang=de#plates",
-      "studies/index.html?house=kemper&lang=en#plates"
+      "kemper/index.html?lang=de#plaene",
+      "kemper/en.html?lang=en#plaene"
     ],
-    "lists": [],
+    "lists": [
+      "kemper/kemper.csv"
+    ],
     "repo": "open-brick-atlas/neutra-houses",
     "image": "studies/kemper.png",
     "adapter": "study"
@@ -245,14 +247,16 @@
     ],
     "site": "https://open-brick-atlas.github.io/neutra-houses/",
     "view": [
-      "studies/index.html?house=lovell&lang=de",
-      "studies/index.html?house=lovell&lang=en"
+      "lovell/index.html?lang=de#modell",
+      "lovell/en.html?lang=en#modell"
     ],
     "guide": [
-      "studies/index.html?house=lovell&lang=de#plates",
-      "studies/index.html?house=lovell&lang=en#plates"
+      "lovell/index.html?lang=de#plaene",
+      "lovell/en.html?lang=en#plaene"
     ],
-    "lists": [],
+    "lists": [
+      "lovell/lovell.csv"
+    ],
     "repo": "open-brick-atlas/neutra-houses",
     "image": "studies/lovell.png",
     "adapter": "study"

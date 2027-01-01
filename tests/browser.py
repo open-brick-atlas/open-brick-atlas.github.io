@@ -34,6 +34,16 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
             for field, css in [('view','.primary'), ('guide','.secondary')]:
                 path = m[field] if isinstance(m[field],str) else m[field][lang == 'en']
                 assert page.locator('#detail '+css).get_attribute('href') == m['site'] + path
+            if m['id'] in ('cytron', 'kemper', 'lovell'):
+                project = page.locator('#detail .resources a', has_text='Projektseite' if lang == 'de' else 'Project page')
+                href = project.get_attribute('href')
+                assert href == m['site'] + m['project'][lang == 'en']
+                assert href + '#modell' == page.locator('#detail .primary').get_attribute('href')
+                assert href + '#plaene' == page.locator('#detail .secondary').get_attribute('href')
+                if m['id'] != 'cytron':
+                    assert f"/{m['id']}/" in href
+                fallback = page.locator('noscript').all_text_contents()
+                assert any(m['site'] + m['project'][0].replace('&', '&amp;') in html for html in fallback)
             assert page.locator('#detail .resources a[href$=".csv"]').count() == (len(m['lists']) or 1)
             page.keyboard.press('Escape')
         page.locator('[data-lang="de"]').click()
