@@ -21,7 +21,12 @@ export function reader(request=fetch) {
     assert(url.startsWith(root)||url.startsWith(legacyJuist)||url.startsWith('https://api.github.com/orgs/'+org+'/repos?'),url)
     for(let i=0;i<3;i++){
       try {
-        const response=await request(url,{redirect:'error',signal:AbortSignal.timeout(20000),headers:{'User-Agent':'Open-Brick-Atlas-Catalogue'}})
+        const headers={'User-Agent':'Open-Brick-Atlas-Catalogue'}
+        // Authenticate only the public organisation listing, never a Pages URL.
+        if(new URL(url).origin==='https://api.github.com'&&process.env.GH_TOKEN){
+          headers.Authorization='Bearer '+process.env.GH_TOKEN
+        }
+        const response=await request(url,{redirect:'error',signal:AbortSignal.timeout(20000),headers})
         if(response.status===404)return null
         assert(response.ok,url+' HTTP '+response.status)
         const limit=12*1024*1024

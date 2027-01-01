@@ -30,6 +30,8 @@ jobs:
           node --test catalogue/geo.test.mjs tests/verify-source.mjs
       - name: Discover published sites and reconcile live model data
         id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node catalogue/build.mjs
       - name: Validate generated data, globe and assets
         run: node tests/check.mjs

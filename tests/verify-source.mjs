@@ -69,3 +69,21 @@ test('embedded house data are parsed as JSON and matched by sheet title',()=>{
   assert.throws(()=>study(single,html.replace('Museum','Other')))
   assert.throws(()=>study(single,html.replace('[[[0','[[[call()')))
 })
+test('a project never receives the API token; redirects disabled and simultaneous reads deduplicated',async()=>{
+  const {reader}=await import('../catalogue/sources.mjs')
+  const seen=[]
+  const {text}=reader(async (url,options)=>{
+    seen.push([new URL(url).host,options.headers.Authorization,options.redirect])
+    return new Response('[]')
+  })
+  const was=process.env.GH_TOKEN
+  try{
+    process.env.GH_TOKEN='test-only'
+    await text('https://api.github.com/orgs/open-brick-atlas/repos?type=public')
+    await Promise.all([text(root+'museum/#plans'),text(root+'museum/')])
+    assert.deepEqual(seen,[['api.github.com','Bearer test-only','error'],['open-brick-atlas.github.io',undefined,'error']])
+  }finally{
+    if(was===undefined)delete process.env.GH_TOKEN
+    else process.env.GH_TOKEN=was
+  }
+})
