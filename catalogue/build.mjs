@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {org,root,reader,projectPath,repositories,external,fromLists,checkPage} from './sources.mjs'
 import {geo} from './geo.mjs'
-import {cytron,study} from './houses.mjs'
+import {cytron,study,housePages} from './houses.mjs'
 
 const seed=JSON.parse(read('catalogue/legacy.json','utf8'))
 const escapeHtml=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -71,18 +71,23 @@ export async function enrich(source,resources,output) {
   const {text,bytes}=resources
   const {adapter,image,...m}=source
   const readPage=path=>checkPage(projectPath(m.site,path),text)
-  const [main]=await Promise.all(['',...asArray(m.view),...asArray(m.guide)].map(readPage))
+  const [main,...pages]=await Promise.all(['',...asArray(m.view),...asArray(m.guide)].map(readPage))
   assert(main)
+  const house=adapter==='cytron'||adapter==='study'?housePages(m,pages.slice(0,2)):null
   let info
   if(adapter==='geo')info=await geo(m,text)
   else if(adapter==='cytron')info=await cytron(m,text)
   else if(adapter==='study'){
-    const {metrics,csv}=study(m,await readPage(asArray(m.view)[0]))
+    const {metrics,csv}=await study(m,pages[0],text)
     info=metrics
     m.inventory='inventories/'+m.id+'.csv'
     write(output+'/'+m.inventory,csv)
   } else if(adapter==='csv')info=await fromLists(m,text)
   else throw Error('missing source for '+m.id)
+  if(house){
+    assert.equal(info.sheets,house.sheets,m.id+' sheet count')
+    m.project=house.project
+  }
   Object.assign(m,info)
   assert([m.parts,m.scale,m.steps??m.sheets].every(n=>Number.isSafeInteger(n)&&n>0),m.id)
   assert(m.cm.length===2&&m.cm.every(n=>Number.isFinite(n)&&n>0),m.id+' footprint')
@@ -135,7 +140,7 @@ export async function build(resources=reader()) {
   const previous=published===null?null:JSON.parse(published)
   ensureContinuity(previous,data)
   write(output+'/catalogue.js','const catalogue = '+JSON.stringify(data).replaceAll('<','\\u003c')+';\n')
-  const fallback=[...models.map(m=>({name:m.name,url:m.site+asArray(m.view)[0]})),...links]
+  const fallback=[...models.map(m=>({name:m.name,url:m.site+asArray(m.project??m.view)[0]})),...links]
     .map(x=>'<a href="'+escapeHtml(x.url)+'">'+escapeHtml(x.name)+'</a>').join(' · ')
   const template=read('dist/index.html','utf8')
   write(output+'/index.html',template.replace('<!-- catalog-links -->',()=>fallback))

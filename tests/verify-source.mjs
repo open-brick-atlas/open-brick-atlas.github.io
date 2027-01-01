@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {discover,ensureContinuity} from '../catalogue/build.mjs'
 import {checkPage,external,fromLists,projectPath,repositories,root} from '../catalogue/sources.mjs'
-import {cytron,study} from '../catalogue/houses.mjs'
+import {cytron,study,housePages} from '../catalogue/houses.mjs'
 
 const single={id:'museum',name:'Museum',type:'arch',pin:'Museum',coord:[8,52],location:['Ort','Place'],story:['Haus','House'],
   alt:['Bild','Image'],image:'preview.png',view:'',guide:'#guide',lists:['parts.csv'],scale:50,cm:[8,8],sheets:3}
@@ -60,14 +60,32 @@ test('Cytron compares exact part IDs and colours even when the total matches',as
   fixture['parts.csv']='id,color,count\n3001,1,1'
   await assert.rejects(cytron(m,get))
 })
-test('embedded house data are parsed as JSON and matched by sheet title',()=>{
-  const plans=[[['<title>Museum · A</title>']],[['<title>Museum · A</title>']]]
-  const html='Entwurf 1:50\nconst models=[[[0,0,0,2,2,1,0,3001,0]]], $=s=>s\nconst pages='+JSON.stringify(plans)
-  const result=study(single,html)
-  assert.equal(result.metrics.parts,1)
-  assert.match(result.csv,/3001,0,1/)
-  assert.throws(()=>study(single,html.replace('Museum','Other')))
-  assert.throws(()=>study(single,html.replace('[[[0','[[[call()')))
+const house={...single,site:root+'neutra-houses/',view:['museum/index.html?lang=de#modell','museum/en.html?lang=en#modell'],
+  guide:['museum/index.html?lang=de#plaene','museum/en.html?lang=en#plaene']}
+const editions=['de','en'].map(lang=>'<html lang="'+lang+'"><h1>Museum</h1><h2>Modell 1 : 50</h2>'+
+  '<nav id="sheets"><a href="a01.svg?v=123">Drawing</a></nav></html>')
+test('a project URL must identify the selected house and language even when the anchors exist',()=>{
+  const result=housePages(house,editions)
+  assert.deepEqual(result.project,['museum/index.html?lang=de','museum/en.html?lang=en'])
+  assert.equal(result.sheets,1)
+  assert.throws(()=>housePages(house,[editions[0].replace('Museum','Cytron House'),editions[1]]))
+  assert.throws(()=>housePages(house,editions.slice().reverse()))
+  assert.throws(()=>housePages({...house,guide:['?lang=de#plaene',house.guide[1]]},editions))
+  assert.throws(()=>housePages(house,[editions[0],editions[1].replace('a01.svg','a01.pdf')]))
+})
+test('dedicated house viewer and CSV mirror agree on part ID, colour and count',async()=>{
+  const model=JSON.stringify({name:'museum',parts:[[0,0,0,2,2,1,0,3001,0]]})
+  const csv='part_ldraw,color_ldraw,quantity\r\n3001,0,1\r\n'
+  const fixture={'museum/model.json':model,'parts.csv':csv}
+  const get=async url=>fixture[url.slice(house.site.length)]
+  const result=await study(house,editions[0],get)
+  assert.deepEqual(result.metrics,{parts:1,scale:50,cm:[1.6,1.6],sheets:1})
+  assert.equal(result.csv,csv)
+  fixture['parts.csv']=csv.replace('3001,0','3001,1')
+  await assert.rejects(study(house,editions[0],get))
+  fixture['parts.csv']=csv
+  fixture['museum/model.json']=model.replace('museum','other')
+  await assert.rejects(study(house,editions[0],get))
 })
 test('a project never receives the API token; redirects disabled and simultaneous reads deduplicated',async()=>{
   const {reader}=await import('../catalogue/sources.mjs')

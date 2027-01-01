@@ -38,7 +38,7 @@ function modelDetails(m){
     '<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+safe(t(m.story))+'</p>'+
     '<div class="actions"><a class="primary" href="'+safe(link(m,'view'))+'">'+icon('cube')+view+'</a>'+
     '<a class="secondary" href="'+safe(link(m,'guide'))+'">'+icon('book')+guide+'</a></div>'+
-    '<div class="resources">'+downloads+(m.id==='juist'?'':'<a href="'+m.site+(m.id==='cytron'?tr('?lang=de','en.html'):'')+'">'+tr('Projektseite','Project page')+'</a>')+'<a href="'+repo(m)+'">GitHub</a></div></div>';
+    '<div class="resources">'+downloads+(m.id==='juist'?'':'<a href="'+safe(m.project?link(m,'project'):m.site)+'">'+tr('Projektseite','Project page')+'</a>')+'<a href="'+repo(m)+'">GitHub</a></div></div>';
   if(details.open)details.querySelector('.close').focus();
   else details.showModal();
   details.scrollTop=0;
