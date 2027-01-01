@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Open Brick Atlas · Landschaften und Architektur</title>
+  <meta name="description" content="Entdecke Ibiza, Juist, Metro Vancouver und das Cytron House als maßstäbliche Klemmbausteinmodelle. Mit interaktiven Ansichten, Bauplänen und Teilelisten.">
+  <meta property="og:title" content="Open Brick Atlas">
+  <meta property="og:description" content="Die Welt, Stein für Stein. Landschaften und Architektur als interaktive Klemmbausteinmodelle.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://open-brick-atlas.github.io/assets/world.webp">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/dm-700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="atlas.css">
+  <script defer src="models.js"></script><script defer src="land.js"></script><script defer src="planet.js"></script><script defer src="atlas.js"></script>
+</head>
+<body id="atlas">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.82-.25.82-.57v-2.2c-3.32.72-4.02-1.42-4.02-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.3 3.5.99.11-.78.42-1.3.76-1.6-2.65-.3-5.45-1.33-5.45-5.91 0-1.3.47-2.37 1.24-3.21-.12-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.23a11.6 11.6 0 0 1 5.99 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.64.24 2.86.12 3.16a4.64 4.64 0 0 1 1.24 3.21c0 4.6-2.8 5.6-5.47 5.9.43.38.81 1.1.81 2.22v3.27c0 .32.22.68.83.57A11.8 11.8 0 0 0 12 .5Z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10 9-5m-9 5L3 7m9 5v10"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14"/></symbol>
+  <symbol id="orbit" viewBox="0 0 24 24"><path d="M5 8C-1 11 0 16 12 16s13-5 7-8M5 13l.1-5L1 7M9 5c2-3 5-3 7 0M9 19c2 3 5 3 7 0"/></symbol>
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 9a8 8 0 1 1 .2 6"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="hill" viewBox="0 0 24 24"><path d="m2 19 8-15 5 9 3-5 5 11ZM7 10l2 1 2-2 2 1"/></symbol>
+  <symbol id="house" viewBox="0 0 24 24"><path d="M3 21V8l12-5v18M15 10h6v11H2M7 10h3m-3 4h3m-3 4h3"/></symbol>
+</svg>
+<a href="#modelle" class="skip" data-en="Skip to models">Zu den Modellen</a>
+<header><div class="wrap bar">
+  <a class="brand" href="#atlas"><img width="40" height="40" src="assets/mark.svg" alt="">Open Brick Atlas</a>
+  <nav id="nav" aria-label="Navigation">
+    <a href="#atlas" aria-current="location">Atlas</a>
+    <a href="#modelle" data-en="Models">Modelle</a>
+    <a href="#projekt" data-en="About the atlas">Über den Atlas</a>
+  </nav>
+  <div class="options">
+    <a class="git" href="https://github.com/open-brick-atlas" aria-label="GitHub"><svg class="icon"><use href="#github"/></svg><span>GitHub</span></a>
+    <div class="languages" role="group" aria-label="Sprache"><button lang="de" data-lang="de" aria-label="Deutsch" aria-pressed="true">DE</button><button lang="en" data-lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+    <button class="menu" aria-label="Menü" aria-expanded="false" aria-controls="nav"><svg class="icon"><use href="#menu"/></svg></button>
+  </div>
+</div></header>
+<main>
+<section class="hero">
+  <svg class="contours" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="wrap heroInner">
+    <div class="intro">
+      <h1><span data-en="The world,">Die Welt,</span><br><span data-en="brick by brick.">Stein für Stein.</span></h1>
+      <p data-en="Explore landscapes and architecture in miniature. Discover interactive brick models, plans and parts lists.">Entdecke Landschaften und Architektur aus Klemmbausteinen. Mit interaktiven Modellen, Bauplänen und Teilelisten.</p>
+      <a class="primary" href="#modelle"><svg class="icon"><use href="#grid"/></svg><span data-en="Explore models">Modelle entdecken</span></a>
+    </div>
+    <div class="earth">
+      <div id="orb" tabindex="0" role="group" aria-label="Globus. Mit den Pfeiltasten drehen, mit Pos1 zurücksetzen.">
+        <img src="assets/world.webp" width="1000" height="1000" alt="" draggable="false" fetchpriority="high">
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+      <div class="places"></div>
+      <div class="drag"><svg class="icon"><use href="#orbit"/></svg><span data-en="Drag to rotate">Zum Drehen ziehen</span></div>
+      <button class="reset" hidden><svg class="icon"><use href="#home"/></svg><span data-en="Reset view">Ansicht zurücksetzen</span></button>
+    </div>
+  </div>
+</section>
+<section id="modelle" class="wrap collection">
+  <div class="row"><h2 data-en="Models">Modelle</h2>
+    <div class="filter" role="group" aria-label="Modelle filtern">
+      <button data-filter="all" aria-pressed="true"><span data-en="All">Alle</span></button>
+      <button data-filter="land" aria-pressed="false"><svg class="icon"><use href="#hill"/></svg><span data-en="Landscapes">Landschaften</span></button>
+      <button data-filter="arch" aria-pressed="false"><svg class="icon"><use href="#house"/></svg><span data-en="Architecture">Architektur</span></button>
+    </div>
+  </div>
+  <div id="collection"></div>
+  <div class="sr" id="count" aria-live="polite"></div>
+  <noscript><p><a href="https://open-brick-atlas.github.io/ibiza-skyline/">Eivissa · Ibiza</a> · <a href="https://open-brick-atlas.github.io/neutra-houses/">Cytron House</a> · <a href="https://open-brick-atlas.github.io/vancouver-skyline/">Metro Vancouver</a> · <a href="https://uwarring82.github.io/juist-skyline/1x/">Juist</a></p></noscript>
+</section>
+<section id="projekt">
+  <div class="wrap about">
+    <div>
+      <h2 data-en="About the atlas">Über den Atlas</h2>
+      <p data-en="How many plates does it take to build a mountain? How many studs span a living room? We translate terrain data and architectural drawings into a grid of bricks.">Wie viele Platten hoch ist ein Berg? Wie viele Noppen breit ist ein Wohnzimmer? Wir übertragen Geländedaten und Architekturpläne auf das Raster von Klemmbausteinen.</p>
+      <p data-en="On the landscape models, the scale is the same horizontally and vertically. Individual landmarks are enlarged for visibility. Use our open tools to check the scale, connections and parts lists of your own designs.">Bei den Landschaften gilt für Länge und Höhe derselbe Maßstab. Einzelne Bauwerke sind zur Orientierung vergrößert. Mit unseren offenen Werkzeugen kannst du Maßstab, Verbindungen und Teilelisten eigener Entwürfe prüfen.</p>
+      <a class="toolset" href="https://github.com/open-brick-atlas/skyline-toolset"><svg class="icon"><use href="#github"/></svg><span data-en="Skyline Toolset on GitHub">Skyline Toolset auf GitHub</span></a>
+    </div>
+    <div class="measure">
+      <h3 data-en="Scale comparison">Maßstäbe im Vergleich</h3>
+      <div id="scales" role="group" aria-label="Maßstab"></div>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#atlas"><img src="assets/mark.svg" width="31" height="31" alt="">Open Brick Atlas</a>
+  <button id="sources" data-en="Sources and licences">Quellen und Lizenzen</button>
+  <a href="https://github.com/open-brick-atlas/open-brick-atlas.github.io" data-en="Source code">Quellcode</a>
+</footer>
+<dialog id="detail" aria-labelledby="model-title"><button class="close" aria-label="Schließen" autofocus><svg class="icon"><use href="#close"/></svg></button><div class="content"></div></dialog>
+<dialog id="credits" aria-labelledby="credits-title">
+  <button class="close" aria-label="Schließen" autofocus><svg class="icon"><use href="#close"/></svg></button>
+  <h2 id="credits-title" data-en="Sources and licences">Quellen und Lizenzen</h2>
+  <p data-en="This independent project is not sponsored, authorised or endorsed by the LEGO Group. The models are digital designs. The tests do not establish physical load capacity or current parts availability.">Die LEGO Gruppe sponsert, autorisiert oder unterstützt dieses unabhängige Projekt nicht. Die Modelle sind digitale Entwürfe. Die Prüfungen belegen weder die physische Tragfähigkeit noch die aktuelle Verfügbarkeit der Teile.</p>
+  <ul id="project-links"></ul>
+  <p data-en="The images of Ibiza and Vancouver are resized renders by Open Brick Atlas / uwarring82, © 2026. Juist and the roofless Cytron House were rendered from the model data for this atlas. Licence terms are listed in each repository.">Die verkleinerten Renderbilder von Ibiza und Vancouver stammen von Open Brick Atlas / uwarring82, © 2026. Juist und das Cytron House ohne Dach wurden für den Atlas aus den Modelldaten gerendert. Die Lizenzangaben stehen in den jeweiligen Repositories.</p>
+  <p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · Geofabrik · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium · <a href="https://doi.org/10.5281/zenodo.7254221">10.5281/zenodo.7254221</a>.</p>
+  <p lang="en">Contains information licensed under the Open Government Licence – British Columbia. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p>
+  <p lang="en">The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
+  <p><span data-en="Schematic globe, approximate location markers">Schematischer Globus, ungefähre Ortsmarken</span> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> / QGIS · <a href="assets/OFL.txt">DM Sans (SIL OFL)</a></p>
+</dialog>
+</body></html>
