@@ -1,29 +1,56 @@
 name: Atlas
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
 permissions:
   contents: read
+
+# Keep scheduled builds from racing a newer main deployment.
+concurrency:
+  group: atlas-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
+    outputs:
+      publish: ${{ steps.decision.outputs.publish }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - name: Check JavaScript, catalogue and globe
+      - name: Test discovery, source adapters and failure handling
         run: |
-          for f in dist/*.js tools/*.mjs tests/*.mjs; do node --check "$f"; done
-          node tests/check.mjs --live
-      - name: Compare inventories and scales
-        run: node tests/verify-source.mjs
+          for f in dist/*.js catalogue/*.mjs tools/*.mjs tests/*.mjs; do node --check "$f"; done
+          node --test catalogue/geo.test.mjs tests/verify-source.mjs
+      - name: Discover published sites and reconcile live model data
+        id: build
+        run: node catalogue/build.mjs
+      - name: Validate generated data, globe and assets
+        run: node tests/check.mjs
+      - name: Test desktop and phone layouts in Chromium
+        if: steps.build.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --only-shell chromium
+          python3 tests/browser.py
+      - name: Decide whether to deploy
+        id: decision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (steps.build.outputs.changed == 'true' || github.event_name == 'workflow_dispatch')
+        run: echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: steps.decision.outputs.publish == 'true'
         with:
-          path: dist
+          path: _site
+
   publish:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.verify.outputs.publish == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -33,9 +60,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

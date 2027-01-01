@@ -169,3 +169,25 @@ dialog .photo:not(.ibiza) img{background:none;mask-image:linear-gradient(90deg,t
 dialog .photo.ibiza{aspect-ratio:2.2}
 @media(min-width:621px){dialog .photo:not(.ibiza){aspect-ratio:2}dialog .photo:not(.ibiza) img{mask-image:linear-gradient(90deg,transparent 12.5%,black 14.3%,black 85.7%,transparent 87.5%)}}
 @media(max-width:420px){.hero .tag{font-size:.8rem;min-height:33px}.filter button{padding-inline:7px}.filter .icon{display:none}}
+.tag span{min-width:1.35rem;line-height:1.35rem;background:#e5effe;color:#154e9d;border-radius:100px;font-size:.81rem}
+.point{cursor:pointer}
+.region h2{padding-right:36px;margin-bottom:1.1rem}
+.choice{display:grid;grid-template-columns:31% 1fr;width:100%;gap:16px;align-items:center;text-align:left;border-top:1px solid var(--line);padding:14px 0}
+.choice:hover b{color:var(--blue)}
+.choice b,.choice small{display:block}
+.choice b{font-size:1.08rem;line-height:1.25;letter-spacing:-.03em}
+.choice small{color:var(--gray);margin-top:4px;font-size:.88rem}
+.region .choice .photo{border-radius:8px;aspect-ratio:1.6}
+.region .choice .photo img{mask-image:none;object-fit:contain}
+.photo:is(.kemper,.lovell),dialog .photo:is(.kemper,.lovell):not(.ibiza){background:#e8e9df}
+.photo.el-capitan,dialog .photo.el-capitan:not(.ibiza){background:#f4f4f1}
+.card .photo:is(.kemper,.lovell,.el-capitan) img{object-fit:contain}
+dialog .photo:is(.kemper,.lovell,.el-capitan):not(.ibiza) img{mask-image:none}
+#more{margin-top:2.2rem}
+#more div{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:1rem}
+#more a{color:var(--blue);text-decoration:underline}
+@media(max-width:620px){
+ .region .choice{gap:12px}.choice small{font-size:.81rem}
+ .region .choice .photo{aspect-ratio:1.12}
+ .tag span{min-width:1.1rem;line-height:1.1rem;font-size:.76rem}
+}

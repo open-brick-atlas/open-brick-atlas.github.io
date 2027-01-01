@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Open Brick Atlas · Landschaften und Architektur</title>
-  <meta name="description" content="Entdecke Ibiza, Juist, Metro Vancouver und das Cytron House als maßstäbliche Klemmbausteinmodelle. Mit interaktiven Ansichten, Bauplänen und Teilelisten.">
+  <meta name="description" content="Entdecke Landschaften und Architektur als maßstäbliche Klemmbausteinmodelle. Mit interaktiven Ansichten, Bauplänen und Teilelisten.">
   <meta property="og:title" content="Open Brick Atlas">
   <meta property="og:description" content="Die Welt, Stein für Stein. Landschaften und Architektur als interaktive Klemmbausteinmodelle.">
   <meta property="og:type" content="website">
@@ -13,7 +13,8 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/dm-700.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="atlas.css">
-  <script defer src="models.js"></script><script defer src="land.js"></script><script defer src="planet.js"></script><script defer src="atlas.js"></script>
+  <link rel="alternate" type="application/json" title="Open Brick Atlas" href="catalogue.json">
+  <script defer src="catalogue.js"></script><script defer src="models.js"></script><script defer src="land.js"></script><script defer src="planet.js"></script><script defer src="atlas.js"></script>
 </head>
 <body id="atlas">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -73,7 +74,8 @@
   </div>
   <div id="collection"></div>
   <div class="sr" id="count" aria-live="polite"></div>
-  <noscript><p><a href="https://open-brick-atlas.github.io/ibiza-skyline/">Eivissa · Ibiza</a> · <a href="https://open-brick-atlas.github.io/neutra-houses/">Cytron House</a> · <a href="https://open-brick-atlas.github.io/vancouver-skyline/">Metro Vancouver</a> · <a href="https://uwarring82.github.io/juist-skyline/1x/">Juist</a></p></noscript>
+  <section id="more" hidden><h3 data-en="More projects">Weitere Projekte</h3><div></div></section>
+  <noscript><p><!-- catalog-links --></p></noscript>
 </section>
 <section id="projekt">
   <div class="wrap about">
@@ -95,6 +97,7 @@
   <a class="brand" href="#atlas"><img src="assets/mark.svg" width="31" height="31" alt="">Open Brick Atlas</a>
   <button id="sources" data-en="Sources and licences">Quellen und Lizenzen</button>
   <a href="https://github.com/open-brick-atlas/open-brick-atlas.github.io" data-en="Source code">Quellcode</a>
+  <a href="catalogue.json" data-en="Catalogue (JSON)">Katalog (JSON)</a>
 </footer>
 <dialog id="detail" aria-labelledby="model-title"><button class="close" aria-label="Schließen" autofocus><svg class="icon"><use href="#close"/></svg></button><div class="content"></div></dialog>
 <dialog id="credits" aria-labelledby="credits-title">
@@ -102,8 +105,8 @@
   <h2 id="credits-title" data-en="Sources and licences">Quellen und Lizenzen</h2>
   <p data-en="This independent project is not sponsored, authorised or endorsed by the LEGO Group. The models are digital designs. The tests do not establish physical load capacity or current parts availability.">Die LEGO Gruppe sponsert, autorisiert oder unterstützt dieses unabhängige Projekt nicht. Die Modelle sind digitale Entwürfe. Die Prüfungen belegen weder die physische Tragfähigkeit noch die aktuelle Verfügbarkeit der Teile.</p>
   <ul id="project-links"></ul>
-  <p data-en="The images of Ibiza and Vancouver are resized renders by Open Brick Atlas / uwarring82, © 2026. Juist and the roofless Cytron House were rendered from the model data for this atlas. Licence terms are listed in each repository.">Die verkleinerten Renderbilder von Ibiza und Vancouver stammen von Open Brick Atlas / uwarring82, © 2026. Juist und das Cytron House ohne Dach wurden für den Atlas aus den Modelldaten gerendert. Die Lizenzangaben stehen in den jeweiligen Repositories.</p>
-  <p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · Geofabrik · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium · <a href="https://doi.org/10.5281/zenodo.7254221">10.5281/zenodo.7254221</a>.</p>
+  <p data-en="The images of Ibiza and Vancouver are resized renders by Open Brick Atlas / uwarring82, © 2026. Juist and the roofless Cytron House were rendered from the model data for this atlas. The other previews come from the respective project pages. Licence terms are listed in each repository.">Die verkleinerten Renderbilder von Ibiza und Vancouver stammen von Open Brick Atlas / uwarring82, © 2026. Juist und das Cytron House ohne Dach wurden für den Atlas aus den Modelldaten gerendert. Die weiteren Vorschaubilder stammen von den jeweiligen Projektseiten. Die Lizenzangaben stehen in den jeweiligen Repositories.</p>
+  <p><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · Geofabrik · USGS Yosemite 2019 (CC0) · © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium · <a href="https://doi.org/10.5281/zenodo.7254221">10.5281/zenodo.7254221</a>.</p>
   <p lang="en">Contains information licensed under the Open Government Licence – British Columbia. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p>
   <p lang="en">The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
   <p><span data-en="Schematic globe, approximate location markers">Schematischer Globus, ungefähre Ortsmarken</span> · <a href="https://www.naturalearthdata.com/">Natural Earth</a> / QGIS · <a href="assets/OFL.txt">DM Sans (SIL OFL)</a></p>

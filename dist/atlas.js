@@ -10,9 +10,10 @@ const scale=n=>'1 : '+num(n);
 const part=n=>num(n)+tr(' Teile',' pieces');
 const repo=m=>'https://github.com/'+m.repo;
 const link=(m,field)=>m.site+t(m[field]);
+const safe=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const modelLabel=m=>tr('Details zu ','Details for ')+m.name;
-const photo=m=>'<div class="photo '+m.id+'"><img src="assets/'+m.id+'.webp" alt="'+t(m.alt)+'"></div>';
-const locationLabel=m=>'<div class="loc">'+icon('pin')+t(m.location)+'</div>';
+const photo=m=>'<div class="photo '+m.id+'"><img src="'+safe(m.preview)+'" alt="'+safe(t(m.alt))+'"></div>';
+const locationLabel=m=>'<div class="loc">'+icon('pin')+safe(t(m.location))+'</div>';
 const details=$('#detail'), credits=$('#credits');
 const setLabel=(s,text)=>$(s).setAttribute('aria-label',text);
 const strings=$$('[data-en]').map(el=>[el,el.textContent]);
@@ -21,7 +22,7 @@ function showModels(){
   const group=models.filter(m=>filter==='all'||filter===m.type);
   $$('.filter button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.filter===filter));
   $('#collection').innerHTML=group.map(m=>
-    '<article class="card">'+photo(m)+'<div class="copy"><h3><button data-id="'+m.id+'" aria-label="'+modelLabel(m)+'">'+m.name+
+    '<article class="card">'+photo(m)+'<div class="copy"><h3><button data-id="'+m.id+'" aria-label="'+safe(modelLabel(m))+'">'+safe(m.name)+
     '</button></h3>'+locationLabel(m)+'<div class="meta"><span>'+scale(m.scale)+'</span><span>'+icon('cube')+part(m.parts)+'</span></div></div></article>'
   ).join('');
   $('#count').textContent=group.length+tr(group.length===1?' Modell':' Modelle',group.length===1?' model':' models');
@@ -30,17 +31,21 @@ function modelDetails(m){
   const draws=m.sheets?tr('Planblätter','Drawings'):tr('Bauschritte','Steps');
   const facts=[[tr('Maßstab','Scale'),scale(m.scale)],[tr('Teile','Pieces'),num(m.parts)],[draws,num(m.steps??m.sheets)],[tr('Grundfläche','Footprint'),m.cm.map(num).join(' × ')+' cm']];
   const view=m.id==='juist'?tr('Inselkarte','Island map'):tr('3D-Modell','3D model');
-  const guide=m.sheets?tr('Planmappe','Drawings'):tr('Bauhilfe','Build guide');
+  const guide=m.sheets?tr('Planmappe','Drawings'):m.id==='el-capitan'?tr('Bauplan','Build plan'):tr('Bauhilfe','Build guide');
   const list=tr('Teileliste','Parts list');
-  const downloads=m.lists.map((file,i)=>'<a href="'+m.site+file+'">'+list+(m.lists.length>1?' '+(i+1)+'/'+m.lists.length:'')+' (CSV)</a>').join('');
-  $('.content').innerHTML=photo(m)+'<div class="text"><h2 id="model-title">'+m.name+'</h2>'+locationLabel(m)+
-    '<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+t(m.story)+'</p>'+
-    '<div class="actions"><a class="primary" href="'+link(m,'view')+'">'+icon('cube')+view+'</a>'+
-    '<a class="secondary" href="'+link(m,'guide')+'">'+icon('book')+guide+'</a></div>'+
+  const downloads=m.inventory?'<a download href="'+safe(m.inventory)+'">'+list+' (CSV)</a>':m.lists.map((file,i)=>'<a href="'+safe(m.site+file)+'">'+list+(m.lists.length>1?' '+(i+1)+'/'+m.lists.length:'')+' (CSV)</a>').join('');
+  $('.content').innerHTML=photo(m)+'<div class="text"><h2 id="model-title">'+safe(m.name)+'</h2>'+locationLabel(m)+
+    '<dl class="facts">'+facts.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+safe(t(m.story))+'</p>'+
+    '<div class="actions"><a class="primary" href="'+safe(link(m,'view'))+'">'+icon('cube')+view+'</a>'+
+    '<a class="secondary" href="'+safe(link(m,'guide'))+'">'+icon('book')+guide+'</a></div>'+
     '<div class="resources">'+downloads+(m.id==='juist'?'':'<a href="'+m.site+(m.id==='cytron'?tr('?lang=de','en.html'):'')+'">'+tr('Projektseite','Project page')+'</a>')+'<a href="'+repo(m)+'">GitHub</a></div></div>';
-  details.showModal();details.scrollTop=0;
+  if(details.open)details.querySelector('.close').focus();
+  else details.showModal();
+  details.scrollTop=0;
 }
 document.addEventListener('click',event=>{
+  const groupButton=event.target.closest('[data-group]');
+  if(groupButton)showGroup(markers[Number(groupButton.dataset.group)]);
   const model=event.target.closest('button[data-id]');
   if(model)modelDetails(models.find(m=>m.id===model.dataset.id));
   const tag=event.target.closest('[data-filter]');
@@ -59,7 +64,7 @@ function showScale(){
   $$('#scales button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.scale===denominator));
   const dist=mm=>num(denominator*mm/1000)+' m';
   const lines=[[tr('Noppenabstand','Stud pitch')+' · 8 mm',dist(8)],[tr('Plattenhöhe','Plate height')+' · '+num(3.2)+' mm',dist(3.2)]];
-  $('#result').innerHTML='<h4>'+models.filter(m=>m.scale===denominator).map(m=>m.name).join(' / ')+'</h4><dl>'+
+  $('#result').innerHTML='<h4>'+models.filter(m=>m.scale===denominator).map(m=>safe(m.name)).join(' / ')+'</h4><dl>'+
     lines.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
 }
 $('#scales').onclick=e=>{if(e.target.dataset.scale){denominator=+e.target.dataset.scale;showScale()}};
@@ -75,11 +80,21 @@ function translate(){
   setLabel('.filter',tr('Modelle filtern','Filter models'));
   setLabel('#scales',tr('Maßstab','Scale'));
   setLabel('#orb',tr('Globus. Mit den Pfeiltasten drehen, mit Pos1 zurücksetzen.','Globe. Rotate with the arrow keys and reset with Home.'));
-  $('#project-links').innerHTML=models.map(m=>'<li><a href="'+repo(m)+'">'+m.name+'</a> · '+m.repo.split('/')[0]+'</li>').join('');
+  $('#project-links').innerHTML=models.map(m=>'<li><a href="'+repo(m)+'">'+safe(m.name)+'</a> · '+m.repo.split('/')[0]+'</li>').join('');
   const scales=[...new Set(models.map(m=>m.scale))].sort((a,b)=>b-a);
   $('#scales').innerHTML=scales.map(n=>'<button data-scale="'+n+'">'+scale(n)+'</button>').join('');
   showModels();showScale();
-  markers.forEach(({m,tag})=>tag.setAttribute('aria-label',modelLabel(m)));
+  markers.forEach(({members,label,tag})=>{
+    const n=members.length;
+    const name=label?t(label):tr('Modelle','Models');
+    tag.textContent=n===1?members[0].pin:name;
+    if(n>1){
+      const count=document.createElement('span');count.textContent=n;tag.append(count);
+    }
+    tag.setAttribute('aria-label',n===1?modelLabel(members[0]):name+' · '+n+tr(' Modelle',' models'));
+  });
+  $('#more').hidden=!catalogue.links.length;
+  $('#more div').innerHTML=catalogue.links.map(l=>'<a href="'+safe(l.url)+'">'+safe(l.name)+'</a>').join('');
 }
 $$('[data-lang]').forEach(b=>b.onclick=()=>{
   en=b.dataset.lang==='en';
@@ -118,9 +133,17 @@ $('.contours').innerHTML=contour.join('');
 
 // Labels keep a fixed reading size. Lines connect them to the live projection.
 const stage=$('.earth'),orb=$('#orb'),canvas=$('#orb canvas'),poster=$('#orb img');
-const svg='<svg class="leaders" aria-hidden="true">'+models.map(()=>'<path/>').join('')+'</svg>';
-$('.places').innerHTML=svg+models.map(m=>'<div class="place"><button type="button" class="tag" data-id="'+m.id+'">'+m.pin+'</button><button type="button" tabindex="-1" aria-hidden="true" class="point" data-id="'+m.id+'"></button></div>').join('');
-const markers=models.map((m,i)=>({m,tag:$$('.tag')[i],point:$$('.point')[i],line:$$('.leaders path')[i]}));
+const groups=nearby(models);
+const svg='<svg class="leaders" aria-hidden="true">'+groups.map(()=>'<path/>').join('')+'</svg>';
+$('.places').innerHTML=svg+groups.map((_,i)=>'<div class="place"><button type="button" class="tag" data-group="'+i+'"></button><span aria-hidden="true" class="point" data-group="'+i+'"></span></div>').join('');
+const markers=groups.map((group,i)=>({...group,tag:$$('.tag')[i],point:$$('.point')[i],line:$$('.leaders path')[i]}));
+function showGroup({members,label}){
+  if(members.length===1)return modelDetails(members[0]);
+  const title=label?t(label):tr('Modelle in dieser Region','Models in this region');
+  $('.content').innerHTML='<div class="text region"><h2 id="model-title">'+safe(title)+'</h2>'+
+    members.map(m=>'<button class="choice" data-id="'+m.id+'">'+photo(m)+'<span><b>'+safe(m.name)+'</b><small>'+safe(t(m.location))+'</small><small>'+scale(m.scale)+' · '+part(m.parts)+'</small></span></button>').join('')+'</div>';
+  details.showModal();details.scrollTop=0;
+}
 let view=Planet.home,displayed=view;
 function layout(){
   const b=stage.getBoundingClientRect(),r=orb.getBoundingClientRect(),span=r.width;
@@ -128,14 +151,14 @@ function layout(){
   const home=displayed===Planet.home;
   const sides=[[],[]];
   for(const item of markers){
-    const {m,tag,point,line}=item;
-    const [x,y,z]=Planet.project(displayed,...m.coord);
+    const {coord,tag,point,line}=item;
+    const [x,y,z]=Planet.project(displayed,...coord);
     const hide=z<.018;
     tag.hidden=point.hidden=hide;line.style.display=hide?'none':'';
     if(hide)continue;
     const px=left+span*x/100,py=top+span*y/100;
     const side=Number(x>=50);
-    const upper=m.id==='vancouver'||m.id==='juist';
+    const upper=y<(side?32:21);
     const offset=home?(upper?-Math.max(.09,32/span):Math.max(.10,36/span)):0;
     const w=tag.offsetWidth/2;
     const edge=Math.max(w+1,(b.width-span)/2+(upper?.068:-.06)*span);
